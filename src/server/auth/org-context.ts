@@ -61,13 +61,13 @@ export const getOrgContext = cache(async function getOrgContext(): Promise<OrgCo
   // Cold path (first boot or after a DB reset): mirror the default identity in.
   const organization = await upsertOrganization({
     clerkOrgId: PROTOTYPE_ORG,
-    name: "Prototype Clinic",
-    slug: "prototype-clinic",
+    name: "Cedrus Dermatology Clinic",
+    slug: "cedrus-dermatology",
   });
   const user = await upsertUser({
     clerkUserId: PROTOTYPE_USER,
-    email: "e.reyes@prototype.clinic",
-    displayName: "Dr. Elena Reyes",
+    email: "r.haddad@cedrusderm.lb",
+    displayName: "Dr. Rania Haddad",
   });
   const membership = await upsertMembership({
     orgId: organization.id,

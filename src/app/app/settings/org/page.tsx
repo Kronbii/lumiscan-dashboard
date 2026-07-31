@@ -2,15 +2,21 @@ import { ShieldCheck } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Datum, Overline } from "@/components/ui/instrument";
 import { PageHeader } from "@/components/ui/page-header";
+import { getOrgContext } from "@/server/auth/org-context";
+import { findOrganizationById } from "@/server/db/system-repo";
 
-const details = [
-  { label: "Organization", value: "Prototype Clinic", mono: false },
-  { label: "Slug", value: "prototype-clinic", mono: true },
-  { label: "Plan", value: "Local prototype", mono: false },
-  { label: "Data residency", value: "Local PostgreSQL", mono: false },
-];
+export const dynamic = "force-dynamic";
 
-export default function OrgSettingsPage() {
+export default async function OrgSettingsPage() {
+  const ctx = await getOrgContext();
+  const organization = await findOrganizationById(ctx.orgId);
+  const details = [
+    { label: "Organization", value: organization?.name ?? "—", mono: false },
+    { label: "Slug", value: organization?.slug ?? "—", mono: true },
+    { label: "Plan", value: "Local prototype", mono: false },
+    { label: "Data residency", value: "Local PostgreSQL", mono: false },
+  ];
+
   return (
     <div className="grid gap-8">
       <PageHeader

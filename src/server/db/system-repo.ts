@@ -117,6 +117,15 @@ export async function findOrganizationByClerkId(clerkOrgId: string) {
   return organization ?? null;
 }
 
+export async function findOrganizationById(orgId: string) {
+  const [organization] = await db
+    .select()
+    .from(organizations)
+    .where(eq(organizations.id, orgId))
+    .limit(1);
+  return organization ?? null;
+}
+
 export async function findDeviceByPrefix(apiKeyPrefix: string) {
   const [device] = await db
     .select()

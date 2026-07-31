@@ -109,8 +109,12 @@ export default async function DashboardPage() {
                       }`}
                     >
                       <Led tone={overdue ? "malignant" : "suspicious"} />
-                      <span className="min-w-0 flex-1 truncate text-[0.8125rem] font-medium text-foreground">
-                        {formatLesionSite(row.lesion.bodySide, row.lesion.bodyRegion)}
+                      <span className="min-w-0 flex-1 truncate text-[0.8125rem] text-foreground">
+                        <span className="font-medium">{row.patientName}</span>
+                        <span className="text-muted">
+                          {" · "}
+                          {formatLesionSite(row.lesion.bodySide, row.lesion.bodyRegion)}
+                        </span>
                       </span>
                       <Datum
                         className={`text-[0.6875rem] uppercase tracking-[0.06em] ${
@@ -147,8 +151,12 @@ export default async function DashboardPage() {
                     className="flex h-10 items-center gap-3 border-l-2 border-l-suspicious px-4 transition-colors hover:bg-surface-2"
                   >
                     <Led tone="accent" />
-                    <span className="min-w-0 flex-1 truncate text-[0.8125rem] font-medium text-foreground">
-                      {formatLesionSite(row.lesion.bodySide, row.lesion.bodyRegion)}
+                    <span className="min-w-0 flex-1 truncate text-[0.8125rem] text-foreground">
+                      <span className="font-medium">{row.patientName}</span>
+                      <span className="text-muted">
+                        {" · "}
+                        {formatLesionSite(row.lesion.bodySide, row.lesion.bodyRegion)}
+                      </span>
                     </span>
                     <StatusChip label={row.status.replaceAll("_", " ")} tone="suspicious" />
                     <ChevronRight className="size-4 shrink-0 text-faint" strokeWidth={1.75} />
@@ -190,8 +198,12 @@ export default async function DashboardPage() {
                 >
                   <Led tone={classificationTone(row.classification.label)} />
                   <span className="min-w-0 flex-1 basis-[calc(100%-1.25rem)] sm:basis-auto">
-                    <span className="text-[0.8125rem] font-medium text-foreground">
-                      {formatLesionSite(row.lesion.bodySide, row.lesion.bodyRegion)}
+                    <span className="text-[0.8125rem] text-foreground">
+                      <span className="font-medium">{row.patientName}</span>
+                      <span className="text-muted">
+                        {" · "}
+                        {formatLesionSite(row.lesion.bodySide, row.lesion.bodyRegion)}
+                      </span>
                     </span>
                     <Datum className="block text-xs text-faint sm:ml-3 sm:inline">
                       {formatDate(row.scan.capturedAt)} · {humanize(row.scan.source)}

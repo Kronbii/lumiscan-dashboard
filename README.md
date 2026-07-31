@@ -20,11 +20,20 @@ pnpm install
 cp .env.example .env
 docker compose up -d
 pnpm db:migrate
+pnpm seed
 pnpm dev
 ```
 
 S3/MinIO and Anthropic values are validated through `src/env.ts`. The prototype
 identity is created automatically in Postgres on first app access.
+
+## Demo Data
+
+`pnpm seed` builds the whole showcase clinic — 16 patients, 37 lesions, 107 scans
+with generated dermoscopic imagery, management plans, and pre-generated AI
+narratives. It **clears clinical data first**, so it is also the way to reset
+after an e2e run leaves audit fixtures behind. See `docs/demo-script.md` for a
+walkthrough of what is in the dataset.
 
 ## Verification
 

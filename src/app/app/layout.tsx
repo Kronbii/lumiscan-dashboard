@@ -6,7 +6,7 @@ import { SidebarContent } from "@/components/sidebar-content";
 import { Led } from "@/components/ui/instrument";
 import type { UserRole } from "@/lib/enums";
 import { getOrgContext } from "@/server/auth/org-context";
-import { listOrgMembers } from "@/server/db/system-repo";
+import { findOrganizationById, listOrgMembers } from "@/server/db/system-repo";
 
 const roleRank: Record<UserRole, number> = { OWNER: 0, ADMIN: 1, DOCTOR: 2, NURSE: 3 };
 
@@ -23,12 +23,14 @@ export default async function AppLayout({
   let displayName = "";
   let role = "NO ACCESS";
   let membershipId = "";
+  let orgName = "";
   let personas: Persona[] = [];
   try {
     const ctx = await getOrgContext();
     displayName = ctx.displayName;
     role = ctx.role;
     membershipId = ctx.membershipId;
+    orgName = (await findOrganizationById(ctx.orgId))?.name ?? "";
     personas = (await listOrgMembers(ctx.orgId))
       .map((m) => ({
         membershipId: m.membership.id,
@@ -62,7 +64,7 @@ export default async function AppLayout({
               <SidebarContent personas={personas} currentMembershipId={membershipId} />
             </MobileNav>
             <span className="datum truncate text-xs font-medium uppercase tracking-[0.08em] text-foreground">
-              Prototype Clinic
+              {orgName}
             </span>
             <span className="h-3 w-px shrink-0 bg-border-strong" aria-hidden />
             <span className="datum hidden min-w-0 items-center gap-1.5 truncate text-[0.6875rem] uppercase tracking-[0.08em] text-faint sm:flex">

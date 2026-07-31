@@ -3,13 +3,24 @@ import { Avatar } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Datum, Overline, StatusChip } from "@/components/ui/instrument";
 import { PageHeader } from "@/components/ui/page-header";
+import { getOrgContext } from "@/server/auth/org-context";
+import { listOrgMembers } from "@/server/db/system-repo";
 
-const details = [
-  { label: "Display name", value: "Prototype Doctor", mono: false },
-  { label: "Email", value: "prototype@example.invalid", mono: true },
-];
+export const dynamic = "force-dynamic";
 
-export default function ProfileSettingsPage() {
+export default async function ProfileSettingsPage() {
+  // Identity follows the "Acting as" persona, so this page reflects whoever the
+  // presenter has switched to rather than a fixed prototype user.
+  const ctx = await getOrgContext();
+  const member = (await listOrgMembers(ctx.orgId)).find(
+    (row) => row.membership.id === ctx.membershipId,
+  );
+  const displayName = member?.user.displayName ?? ctx.displayName;
+  const details = [
+    { label: "Display name", value: displayName, mono: false },
+    { label: "Email", value: member?.user.email ?? "—", mono: true },
+  ];
+
   return (
     <div className="grid gap-8">
       <PageHeader
@@ -24,12 +35,12 @@ export default function ProfileSettingsPage() {
           </CardHeader>
           <CardContent className="grid gap-4">
             <div className="flex items-center gap-4">
-              <Avatar name="Prototype Doctor" size="lg" />
+              <Avatar name={displayName} size="lg" />
               <div className="grid gap-1.5">
                 <p className="text-base font-semibold text-foreground">
-                  Prototype Doctor
+                  {displayName}
                 </p>
-                <StatusChip label="OWNER" tone="accent" className="w-fit" />
+                <StatusChip label={ctx.role} tone="accent" className="w-fit" />
               </div>
             </div>
             <div className="rounded-sm border border-border">
@@ -55,7 +66,7 @@ export default function ProfileSettingsPage() {
               ))}
               <div className="grid grid-cols-[140px_1fr] items-center gap-3 border-t border-border px-3 py-2.5">
                 <Overline>Role</Overline>
-                <StatusChip label="OWNER" tone="accent" className="w-fit" />
+                <StatusChip label={ctx.role} tone="accent" className="w-fit" />
               </div>
             </div>
           </CardContent>

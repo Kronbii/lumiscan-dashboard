@@ -26,12 +26,19 @@ export const dashboardService = {
     );
     const lesionById = new Map(flaggedLesions.map((lesion) => [lesion.id, lesion]));
 
+    // Worklist rows are read across patients, so each one names its patient —
+    // two people can easily have a lesion at the same site.
+    const patientName = new Map(
+      patients.map((patient) => [patient.id, `${patient.lastName}, ${patient.firstName}`]),
+    );
+    const nameFor = (patientId: string) => patientName.get(patientId) ?? "Unknown patient";
+
     const recentScans = (
       await scoped.scans.recentFlagged([...lesionById.keys()], 6)
     )
       .map((row) => {
         const lesion = lesionById.get(row.scan.lesionId);
-        return lesion ? { ...row, lesion } : null;
+        return lesion ? { ...row, lesion, patientName: nameFor(lesion.patientId) } : null;
       })
       .filter((row): row is NonNullable<typeof row> => row !== null);
 
@@ -41,6 +48,7 @@ export const dashboardService = {
       .filter((row) => row.plan.nextReviewAt)
       .map((row) => ({
         lesion: row.lesion,
+        patientName: nameFor(row.lesion.patientId),
         nextReviewAt: row.plan.nextReviewAt as Date,
         state: reviewState(row.plan.nextReviewAt as Date, now),
       }))
@@ -48,7 +56,11 @@ export const dashboardService = {
       .slice(0, 6);
 
     const awaitingAction = awaitingRows
-      .map((row) => ({ lesion: row.lesion, status: row.plan.status }))
+      .map((row) => ({
+        lesion: row.lesion,
+        patientName: nameFor(row.lesion.patientId),
+        status: row.plan.status,
+      }))
       .slice(0, 6);
 
     const overdue = reviewRows.filter(
